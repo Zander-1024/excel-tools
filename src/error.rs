@@ -18,6 +18,10 @@ pub enum AppError {
     Csv(#[from] csv::Error),
     #[error("Excel error: {0}")]
     Calamine(#[from] calamine::Error),
+    #[error("XLSX error: {0}")]
+    Xlsx(#[from] calamine::XlsxError),
     #[error("ZIP error: {0}")]
     Zip(#[from] zip::result::ZipError),
+    #[error("JSON error: {0}")]
+    Json(#[from] serde_json::Error),
 }

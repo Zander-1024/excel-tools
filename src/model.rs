@@ -26,11 +26,23 @@ pub struct WorkbookMeta {
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
+pub struct MergedCell {
+    pub range: String,
+    pub start_row: usize,
+    pub start_col: usize,
+    pub end_row: usize,
+    pub end_col: usize,
+    pub value: String,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
 pub struct TableView {
     pub sheet_name: String,
     pub total_rows: usize,
     pub total_cols: usize,
     pub sheet_names: Vec<String>,
     pub rows: Vec<Vec<CellValue>>,
+    pub merged_cells: Vec<MergedCell>,
+    pub start_row: usize,
     pub start_col: usize,
 }

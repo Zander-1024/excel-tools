@@ -33,10 +33,10 @@ cargo run -- preview examples/sample.csv
 ## CLI 设计
 
 ```bash
-excel-tools preview <file> [--sheet <name>] [--rows 10] [--cols 20]
+excel-tools preview <file> [--sheet <name>] [--rows 10] [--cols 20] [--format table|md|json]
 excel-tools sheets <file>
 excel-tools read <file> [--sheet <name>] [--rows 1,3,5] [--cols A,C,F]
-excel-tools read <file> [--sheet <name>] --range A1:D20
+excel-tools read <file> [--sheet <name>] --range A1:D20 [--format table|md|json]
 excel-tools update <file> --sheet Sheet1 --range B2:C3 --values values.csv --output updated.xlsx
 ```
 
@@ -45,8 +45,21 @@ excel-tools update <file> --sheet Sheet1 --range B2:C3 --values values.csv --out
 预览输出包含三部分：
 
 1. 当前表元信息：表名、总行数、总列数、总表数。
-2. 使用终端边框渲染的数据表。
+2. 带行号的数据表。
 3. 所有表名列表，并标记当前表。
+
+输出格式：
+
+- `table`：适合人类终端阅读，长单元格按 `--max-cell-width` 换行。
+- `md`：适合 LLM 直接阅读，使用 Markdown 表格，长单元格用 `<br>` 换行。
+- `json`：适合 Agent 精确解析，保留原始单元格内容，并包含行号和合并单元格元数据。
+
+合并单元格处理：
+
+- 数据表保持矩形结构。
+- 合并区域的值保留在左上角单元格，区域内其他单元格保持为空。
+- `json` 输出包含 `merged_cells` 字段，表达精确合并区域和值。
+- `table` 和 `md` 输出在表格后追加 `Merged cells: ...` 摘要，不模拟真正的 rowspan/colspan。
 
 默认预览限制：
 

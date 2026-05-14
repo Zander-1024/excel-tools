@@ -43,10 +43,7 @@ impl DelimitedWorkbook {
             .unwrap_or("Sheet1")
             .to_string();
 
-        Ok(Self {
-            sheet_name,
-            rows,
-        })
+        Ok(Self { sheet_name, rows })
     }
 
     fn total_cols(&self) -> usize {
@@ -69,6 +66,8 @@ impl DelimitedWorkbook {
             total_cols: self.total_cols(),
             sheet_names: vec![self.sheet_name.clone()],
             rows,
+            merged_cells: Vec::new(),
+            start_row: start.row,
             start_col: start.col,
         }
     }
@@ -85,7 +84,12 @@ impl WorkbookReader for DelimitedWorkbook {
         })
     }
 
-    fn read_preview(&mut self, _sheet: Option<&str>, max_rows: usize, max_cols: usize) -> Result<TableView> {
+    fn read_preview(
+        &mut self,
+        _sheet: Option<&str>,
+        max_rows: usize,
+        max_cols: usize,
+    ) -> Result<TableView> {
         let end_row = self.rows.len().min(max_rows).saturating_sub(1);
         let end_col = self.total_cols().min(max_cols).saturating_sub(1);
 
@@ -96,11 +100,19 @@ impl WorkbookReader for DelimitedWorkbook {
                 total_cols: self.total_cols(),
                 sheet_names: vec![self.sheet_name.clone()],
                 rows: Vec::new(),
+                merged_cells: Vec::new(),
+                start_row: 0,
                 start_col: 0,
             });
         }
 
-        Ok(self.table_from_bounds(CellRef { row: 0, col: 0 }, CellRef { row: end_row, col: end_col }))
+        Ok(self.table_from_bounds(
+            CellRef { row: 0, col: 0 },
+            CellRef {
+                row: end_row,
+                col: end_col,
+            },
+        ))
     }
 
     fn read_range(&mut self, _sheet: Option<&str>, range: CellRange) -> Result<TableView> {

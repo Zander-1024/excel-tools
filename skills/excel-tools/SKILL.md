@@ -27,10 +27,28 @@ Preview a specific sheet:
 excel-tools preview data.xlsx --sheet Sheet1
 ```
 
+Preview in Markdown for LLM-friendly reading:
+
+```bash
+excel-tools preview data.xlsx --sheet Sheet1 --format md
+```
+
+Preview in JSON for precise agent parsing:
+
+```bash
+excel-tools preview data.xlsx --sheet Sheet1 --format json
+```
+
 Limit preview size:
 
 ```bash
 excel-tools preview data.csv --rows 5 --cols 8
+```
+
+Limit cell display width for table or Markdown output:
+
+```bash
+excel-tools preview data.csv --format md --max-cell-width 32
 ```
 
 List sheets:
@@ -43,6 +61,12 @@ Read a range:
 
 ```bash
 excel-tools read data.xlsx --sheet Sheet1 --range A1:D20
+```
+
+Read a range as JSON:
+
+```bash
+excel-tools read data.xlsx --sheet Sheet1 --range A1:D20 --format json
 ```
 
 Read selected rows or columns:
@@ -61,8 +85,8 @@ excel-tools update data.xlsx --sheet Sheet1 --range B2:C3 --values patch.csv --o
 ## Agent workflow
 
 1. Run `excel-tools sheets <file>` for multi-sheet files.
-2. Run `excel-tools preview <file> --sheet <name>` to inspect shape and sample data.
-3. Use `excel-tools read --range` for targeted retrieval.
+2. Run `excel-tools preview <file> --sheet <name> --format md` to inspect shape and sample data.
+3. Use `excel-tools read --range --format json` for targeted retrieval when exact parsing matters.
 4. For updates, write patch values to a small CSV file and call `excel-tools update` with `--output`.
 5. Re-run `preview` or `read --range` against the output file to verify the change.
 
@@ -76,8 +100,22 @@ Preview/read output includes:
 - number of sheets
 - terminal-rendered table
 - sheet list at the bottom
+- row numbers in rendered rows
+- merged cell metadata when the selected range intersects merged cells
 
 Default preview size is 10 rows by 20 columns.
+
+Supported output formats:
+
+- `--format table`: terminal table for humans; includes row numbers and wraps long cells by `--max-cell-width`.
+- `--format md`: Markdown table for LLM-readable compact output; includes row numbers, uses `<br>` for wrapped cells, and appends `Merged cells: ...` when needed.
+- `--format json`: structured output for agents; preserves raw cell values and includes row numbers plus `merged_cells` metadata.
+
+Merged cell handling:
+
+- Cell data remains rectangular: the merged region's upper-left value appears in the upper-left cell, and other cells in the region remain empty.
+- `json` is preferred when merged-cell semantics matter because it includes exact merged ranges.
+- `table` and `md` list merged ranges after the table; they do not attempt real rowspan/colspan rendering.
 
 ## Do not use for
 

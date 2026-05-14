@@ -44,7 +44,10 @@ mod tests {
 
     #[test]
     fn blocks_media_paths() {
-        assert_eq!(blocked_ooxml_path_reason("xl/media/image1.png"), Some("contains media files"));
+        assert_eq!(
+            blocked_ooxml_path_reason("xl/media/image1.png"),
+            Some("contains media files")
+        );
     }
 
     #[test]
