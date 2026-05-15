@@ -1,0 +1,77 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - run: cargo test
+
+  build:
+    needs: test
+    strategy:
+      matrix:
+        include:
+          - os: ubuntu-latest
+            target: x86_64-unknown-linux-gnu
+            artifact_name: excel-tools
+          - os: ubuntu-latest
+            target: aarch64-unknown-linux-gnu
+            artifact_name: excel-tools
+          - os: macos-latest
+            target: x86_64-apple-darwin
+            artifact_name: excel-tools
+          - os: macos-latest
+            target: aarch64-apple-darwin
+            artifact_name: excel-tools
+          - os: windows-latest
+            target: x86_64-pc-windows-msvc
+            artifact_name: excel-tools.exe
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ matrix.target }}
+
+      - uses: taiki-e/setup-cross-toolchain-action@v1
+        if: matrix.target == 'aarch64-unknown-linux-gnu'
+
+      - uses: Swatinem/rust-cache@v2
+
+      - run: cargo build --release --target ${{ matrix.target }}
+
+      - name: Package binary
+        shell: bash
+        run: |
+          BIN_DIR="target/${{ matrix.target }}/release"
+          OUT_DIR="release"
+          mkdir -p "$OUT_DIR"
+
+          if [[ "${{ matrix.os }}" == "windows-latest" ]]; then
+            cp "$BIN_DIR/excel-tools.exe" "$OUT_DIR/"
+            cd "$OUT_DIR"
+            7z a "excel-tools-${{ matrix.target }}.zip" excel-tools.exe
+          else
+            cp "$BIN_DIR/excel-tools" "$OUT_DIR/"
+            chmod +x "$OUT_DIR/excel-tools"
+            cd "$OUT_DIR"
+            tar czf "excel-tools-${{ matrix.target }}.tar.gz" excel-tools
+          fi
+
+      - name: Upload release asset
+        uses: softprops/action-gh-release@v2
+        with:
+          files: release/excel-tools-${{ matrix.target }}.*
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
